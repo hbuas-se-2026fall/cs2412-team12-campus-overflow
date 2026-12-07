@@ -47,7 +47,7 @@ export function AppShell() {
           <Typography.Title level={4} style={{ margin: 0 }}>
             CampusOverflow
           </Typography.Title>
-          <Tag color="blue">Lab 6 · Sprint 3</Tag>
+          <Tag color="blue">Sprint 4 · v1.0-final</Tag>
         </Space>
 
         <Space size="middle">
