@@ -10,4 +10,6 @@ import java.util.Optional;
 public interface SpringDataVoteRepository extends JpaRepository<VoteJpaEntity, String> {
 
     Optional<VoteJpaEntity> findByTargetTypeAndTargetIdAndVoterId(String targetType, String targetId, String voterId);
+
+    long countByTargetTypeAndTargetIdAndValue(String targetType, String targetId, String value);
 }

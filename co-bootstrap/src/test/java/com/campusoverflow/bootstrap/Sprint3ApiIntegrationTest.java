@@ -81,15 +81,15 @@ class Sprint3ApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.targetVoteCount").value(1));
 
-        // 改反对：净变化 −2，票数 −1
+        // 改反对：净变化 −2，票数夹到 0（INV-V-05：展示票数不低于 0）
         mockMvc.perform(post("/api/v1/votes")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(voteJson("QUESTION", questionId, voter, "down")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.targetVoteCount").value(-1));
+                .andExpect(jsonPath("$.targetVoteCount").value(0));
 
         mockMvc.perform(get("/api/v1/questions/{id}", questionId))
-                .andExpect(jsonPath("$.voteCount").value(-1));
+                .andExpect(jsonPath("$.voteCount").value(0));
 
         // 撤票：回到 0
         mockMvc.perform(delete("/api/v1/votes")

@@ -125,7 +125,7 @@ public final class Question extends AggregateRoot {
     }
 
     /**
-     * 应用票数投影变化（{@code INV-V-04}：下架内容不再接受投票）。
+     * 应用票数投影变化（{@code INV-V-04}：下架内容不再接受投票；{@code INV-V-05}：展示票数不低于 0）。
      *
      * <p>票数是投影值而不是 Votes 集合——这是 Lab 3 为了热点问题写放大做的取舍，见聚合清单 AGG-04 说明。</p>
      */
@@ -134,7 +134,19 @@ public final class Question extends AggregateRoot {
             throw new IllegalArgumentException("票数投影只允许 ±1 或 ±2，收到：" + delta);
         }
         assertVisible("被投票");
-        this.voteCount = Math.addExact(voteCount, delta);
+        this.voteCount = Math.max(0, Math.addExact(voteCount, delta));
+        this.updatedAt = Objects.requireNonNull(now, "now 不能为空");
+    }
+
+    /**
+     * 按"实际票"重算投影（{@code INV-V-05}）：{@code 票数 = max(0, 赞成 − 反对)}。
+     *
+     * <p>为什么不直接对投影加减：从 0 被踩到 −1 再夹到 0 后，再撤销那一票会错误地加到 1；
+     * 重算能保证投影永远等于真实票分，且展示下限为 0。</p>
+     */
+    public void recountVoteCount(int rawScore, Instant now) {
+        assertVisible("被投票");
+        this.voteCount = Math.max(0, rawScore);
         this.updatedAt = Objects.requireNonNull(now, "now 不能为空");
     }
 

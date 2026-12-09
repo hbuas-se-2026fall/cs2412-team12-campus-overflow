@@ -16,4 +16,11 @@ public interface VoteRepository {
     Vote save(Vote vote);
 
     void delete(Vote vote);
+
+    /**
+     * 目标的原始票分：赞成 +1、反对 −1 的代数和（可能为负）。
+     *
+     * <p>供应用层按"实际票"重算投影，避免直接对投影做加减后在 0 处夹紧而产生漂移。</p>
+     */
+    int scoreOf(ContentTarget target);
 }

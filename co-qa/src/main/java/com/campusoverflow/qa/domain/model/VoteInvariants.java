@@ -17,6 +17,9 @@ public final class VoteInvariants {
     /** 目标被下架后不再接受投票。 */
     public static final String TARGET_HIDDEN = "INV-V-04";
 
+    /** 展示票数不低于 0：{@code voteCount = max(0, 赞成 − 反对)}。 */
+    public static final String NON_NEGATIVE_COUNT = "INV-V-05";
+
     private VoteInvariants() {
     }
 }
