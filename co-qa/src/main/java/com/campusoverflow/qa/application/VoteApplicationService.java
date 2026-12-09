@@ -33,7 +33,8 @@ import java.util.Optional;
  * <p>编排要点：</p>
  * <ol>
  *   <li>投票记录本身是 {@link Vote} 聚合，独立于被投票内容；</li>
- *   <li>目标上的 {@code voteCount} 只是投影，由目标聚合的 {@code applyVoteProjection} 维护；</li>
+ *   <li>目标上的 {@code voteCount} 只是投影，按"实际票分"重算：
+ *       {@code max(0, 赞成 − 反对)}，见 {@code INV-V-05}；</li>
  *   <li>改票只写一次记录（唯一键保证），净变化交给 {@link Vote#netDelta}；</li>
  *   <li>每次变化都发 {@code VoteCast}，由声誉上下文按 {@code reputationDelta} 加减分。</li>
  * </ol>
@@ -70,16 +71,16 @@ public class VoteApplicationService {
         if (target.isQuestion()) {
             Question question = loadQuestion(target);
             return voteOn(target, voterId, value, question.askerId(), question.voteCount(),
-                    (delta, at) -> {
-                        question.applyVoteProjection(delta, at);
+                    at -> {
+                        question.recountVoteCount(voteRepository.scoreOf(target), at);
                         questionRepository.save(question);
                         return question.voteCount();
                     }, now);
         }
         Answer answer = loadAnswer(target);
         return voteOn(target, voterId, value, answer.authorId(), answer.voteCount(),
-                (delta, at) -> {
-                    answer.applyVoteProjection(delta, at);
+                at -> {
+                    answer.recountVoteCount(voteRepository.scoreOf(target), at);
                     answerRepository.save(answer);
                     return answer.voteCount();
                 }, now);
@@ -96,12 +97,11 @@ public class VoteApplicationService {
         }
         Vote vote = existing.get();
         Instant now = now();
-        int delta = -vote.value().score();
         int reputationDelta = -Vote.reputationPoints(vote.value());
         UserId authorId = authorIdOf(target);
 
-        applyProjection(target, delta, now);
         voteRepository.delete(vote);
+        applyProjection(target, now);
         eventPublisher.publish(List.of(
                 new VoteCast(target, voterId, authorId, vote.value(), reputationDelta, now)));
     }
@@ -111,11 +111,9 @@ public class VoteApplicationService {
         Optional<Vote> existing = voteRepository.find(target, voterId);
 
         Vote toSave;
-        int delta;
         int reputationDelta;
         if (existing.isEmpty()) {
             toSave = Vote.cast(target, voterId, authorId, value, now);
-            delta = value.score();
             reputationDelta = Vote.reputationPoints(value);
         } else {
             Vote revised = existing.get().revise(value, now);
@@ -124,26 +122,26 @@ public class VoteApplicationService {
                 return new VoteResult(target, voterId, value, currentCount);
             }
             toSave = revised;
-            delta = Vote.netDelta(existing.get().value(), value);
             reputationDelta = Vote.reputationPoints(value) - Vote.reputationPoints(existing.get().value());
         }
 
-        int newCount = projection.apply(delta, now);
+        // 先落库，再按"实际票"重算投影：否则刚投的这票还没进统计
         voteRepository.save(toSave);
+        int newCount = projection.apply(now);
         eventPublisher.publish(List.of(
                 new VoteCast(target, voterId, authorId, value, reputationDelta, now)));
         return new VoteResult(target, voterId, value, newCount);
     }
 
-    private void applyProjection(ContentTarget target, int delta, Instant now) {
+    private void applyProjection(ContentTarget target, Instant now) {
         if (target.isQuestion()) {
             Question question = loadQuestion(target);
-            question.applyVoteProjection(delta, now);
+            question.recountVoteCount(voteRepository.scoreOf(target), now);
             questionRepository.save(question);
             return;
         }
         Answer answer = loadAnswer(target);
-        answer.applyVoteProjection(delta, now);
+        answer.recountVoteCount(voteRepository.scoreOf(target), now);
         answerRepository.save(answer);
     }
 
@@ -170,9 +168,9 @@ public class VoteApplicationService {
         return clock.instant().truncatedTo(ChronoUnit.MICROS);
     }
 
-    /** 把"目标投影的更新"抽象成一个返回值，避免 question / answer 两套重复分支。 */
+    /** 把"按实际票重算投影"抽象成一个返回值，避免 question / answer 两套重复分支。 */
     @FunctionalInterface
     private interface Projection {
-        int apply(int delta, Instant now);
+        int apply(Instant now);
     }
 }

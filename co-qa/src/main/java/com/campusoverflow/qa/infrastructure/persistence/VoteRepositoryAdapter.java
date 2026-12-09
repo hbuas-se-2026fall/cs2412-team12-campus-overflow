@@ -14,6 +14,9 @@ import java.util.Optional;
 @Repository
 public class VoteRepositoryAdapter implements VoteRepository {
 
+    private static final String UP = "up";
+    private static final String DOWN = "down";
+
     private final SpringDataVoteRepository jpa;
 
     public VoteRepositoryAdapter(SpringDataVoteRepository jpa) {
@@ -38,5 +41,14 @@ public class VoteRepositoryAdapter implements VoteRepository {
     @Override
     public void delete(Vote vote) {
         jpa.deleteById(vote.id().asString());
+    }
+
+    @Override
+    public int scoreOf(ContentTarget target) {
+        String type = target.type().code();
+        String id = target.targetId();
+        long up = jpa.countByTargetTypeAndTargetIdAndValue(type, id, UP);
+        long down = jpa.countByTargetTypeAndTargetIdAndValue(type, id, DOWN);
+        return (int) (up - down);
     }
 }

@@ -75,7 +75,7 @@ public final class Answer extends AggregateRoot {
     }
 
     /**
-     * 票数投影变化（{@code INV-V-04}：下架内容不再接受投票）。
+     * 票数投影变化（{@code INV-V-04}：下架内容不再接受投票；{@code INV-V-05}：展示票数不低于 0）。
      *
      * <p>与 Question 一致：票数是投影值，投票记录本身在 {@link Vote} 聚合里。</p>
      */
@@ -84,7 +84,14 @@ public final class Answer extends AggregateRoot {
             throw new IllegalArgumentException("票数投影只允许 ±1 或 ±2，收到：" + delta);
         }
         assertVisible("被投票");
-        this.voteCount = Math.addExact(voteCount, delta);
+        this.voteCount = Math.max(0, Math.addExact(voteCount, delta));
+        this.updatedAt = Objects.requireNonNull(now, "now 不能为空");
+    }
+
+    /** 按"实际票"重算投影（{@code INV-V-05}）：{@code 票数 = max(0, 赞成 − 反对)}。 */
+    public void recountVoteCount(int rawScore, Instant now) {
+        assertVisible("被投票");
+        this.voteCount = Math.max(0, rawScore);
         this.updatedAt = Objects.requireNonNull(now, "now 不能为空");
     }
 

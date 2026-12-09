@@ -83,6 +83,7 @@ class VoteApplicationServiceTest {
     void castUpVote() {
         when(questionRepository.findById(question.id())).thenReturn(Optional.of(question));
         when(voteRepository.find(any(ContentTarget.class), any(UserId.class))).thenReturn(Optional.empty());
+        when(voteRepository.scoreOf(any(ContentTarget.class))).thenReturn(1);
         when(questionRepository.save(any(Question.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         VoteResult result = service.cast(
@@ -108,12 +109,13 @@ class VoteApplicationServiceTest {
         question.applyVoteProjection(1, NOW.minusSeconds(60));
         when(questionRepository.findById(question.id())).thenReturn(Optional.of(question));
         when(voteRepository.find(any(ContentTarget.class), any(UserId.class))).thenReturn(Optional.of(existing));
+        when(voteRepository.scoreOf(any(ContentTarget.class))).thenReturn(-1);
         when(questionRepository.save(any(Question.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         VoteResult result = service.cast(
                 new CastVoteCommand("question", question.id().asString(), VOTER.asString(), "down"));
 
-        assertEquals(-1, result.targetVoteCount());
+        assertEquals(0, result.targetVoteCount());
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<DomainEvent>> captor = ArgumentCaptor.forClass(List.class);
@@ -129,6 +131,7 @@ class VoteApplicationServiceTest {
         question.applyVoteProjection(1, NOW.minusSeconds(60));
         when(questionRepository.findById(question.id())).thenReturn(Optional.of(question));
         when(voteRepository.find(any(ContentTarget.class), any(UserId.class))).thenReturn(Optional.of(existing));
+        when(voteRepository.scoreOf(any(ContentTarget.class))).thenReturn(0);
         when(questionRepository.save(any(Question.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         service.retract(new CastVoteCommand("question", question.id().asString(), VOTER.asString(), null));
@@ -155,12 +158,33 @@ class VoteApplicationServiceTest {
     }
 
     @Test
+    @DisplayName("INV-V-05：从 0 被踩到负分，展示仍是 0")
+    void downvoteAtZeroKeepsNonNegative() {
+        when(questionRepository.findById(question.id())).thenReturn(Optional.of(question));
+        when(voteRepository.find(any(ContentTarget.class), any(UserId.class))).thenReturn(Optional.empty());
+        when(voteRepository.scoreOf(any(ContentTarget.class))).thenReturn(-1);
+        when(questionRepository.save(any(Question.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        VoteResult result = service.cast(
+                new CastVoteCommand("question", question.id().asString(), VOTER.asString(), "down"));
+
+        assertEquals(0, result.targetVoteCount());
+        assertEquals(0, question.voteCount());
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<DomainEvent>> captor = ArgumentCaptor.forClass(List.class);
+        verify(eventPublisher).publish(captor.capture());
+        assertEquals(-2, ((VoteCast) captor.getValue().get(0)).reputationDelta());
+    }
+
+    @Test
     @DisplayName("对回答投票：走 AnswerRepository 并更新回答的票数投影")
     void castVoteOnAnswer() {
         Answer answer = Answer.submit(AnswerId.newId(), question.id(), ASKER,
                 Body.ofAnswer("这是被投票的回答正文。"), NOW.minusSeconds(600));
         when(answerRepository.findById(answer.id())).thenReturn(Optional.of(answer));
         when(voteRepository.find(any(ContentTarget.class), any(UserId.class))).thenReturn(Optional.empty());
+        when(voteRepository.scoreOf(any(ContentTarget.class))).thenReturn(1);
         when(answerRepository.save(any(Answer.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         VoteResult result = service.cast(
@@ -171,3 +195,4 @@ class VoteApplicationServiceTest {
         verify(answerRepository).save(answer);
     }
 }
+
