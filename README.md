@@ -212,6 +212,25 @@ curl -X POST http://localhost:8080/api/v1/questions \
 
 最后一步应返回 `201 Created` + `Location: /api/v1/questions/<questionId>`，数据库里能查到对应行。
 
+### 4.6 登录与会话（US-02）
+
+前端打开 <http://localhost:5173> 会先跳到 `/login`：
+
+- 没有账号 → 点「去注册」，填邮箱 / 昵称 / 密码（≥8 位且含字母与数字）；
+- 演示环境会自动完成邮箱验证并登录（真实环境应改为点邮件链接）；
+- 登录后令牌存在 `localStorage` 的 `co.token`，请求自动带 `Authorization: Bearer <token>`；
+- 右上角「退出登录」会清空会话并回到登录页。
+
+```bash
+# 命令行登录
+curl -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"tao@hbuas.edu.cn","password":"abc12345"}'
+# → {"token":"...","expiresAt":"...","user":{...}}
+
+curl http://localhost:8080/api/v1/auth/me -H "Authorization: Bearer <token>"
+```
+
 ---
 
 ## 5. API
@@ -223,6 +242,8 @@ curl -X POST http://localhost:8080/api/v1/questions \
 | POST | `/api/v1/users` | 注册账号（初始 `pending`） | US-01 |
 | POST | `/api/v1/users/{id}/email-verification` | 模拟点击验证链接（`pending → active`） | US-01 |
 | GET | `/api/v1/users/{id}` | 查账号 | US-02 前置 |
+| POST | `/api/v1/auth/login` | 邮箱 + 密码换 JWT（2 小时有效） | US-02 |
+| GET | `/api/v1/auth/me` | 用 `Authorization: Bearer <token>` 取当前用户 | US-02 |
 | **POST** | **`/api/v1/questions`** | **发布问题（Lab 4 端到端接口）** | **US-04** |
 | GET | `/api/v1/questions/{id}` | 问题详情 | US-05 |
 | POST | `/api/v1/questions/{id}/acceptance` | 采纳答案 | US-08 |
