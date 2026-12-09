@@ -98,3 +98,13 @@ info:
     name: CampusOverflow
     version: 0.1.0-SNAPSHOT
     description: 校园问答系统（Lab 8 上线版）
+
+# ============================================================================
+# 认证（US-02）
+#   jwt-secret 至少 32 字节；生产环境用 AUTH_JWT_SECRET 覆盖，不要把生产密钥写进仓库
+#   token-ttl 使用 ISO-8601 Duration 格式，PT2H = 2 小时
+# ============================================================================
+campus-overflow:
+  auth:
+    jwt-secret: ${AUTH_JWT_SECRET:dev-only-secret-change-me-32-bytes-min-0123456789}
+    token-ttl: ${AUTH_TOKEN_TTL:PT2H}
