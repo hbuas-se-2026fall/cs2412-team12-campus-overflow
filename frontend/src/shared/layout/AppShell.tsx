@@ -1,4 +1,4 @@
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+﻿import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Layout, Menu, Space, Spin, Tag, Typography } from 'antd';
 
 import { useSessionStore } from '@/shared/store/sessionStore';
@@ -42,7 +42,7 @@ export function AppShell() {
           <Typography.Title level={4} style={{ margin: 0 }}>
             CampusOverflow
           </Typography.Title>
-          <Tag color="blue">Sprint 4 · v1.0-final</Tag>
+          <Tag color="blue">Sprint 4 · v1.1-auth</Tag>
         </Space>
 
         <Space size="middle">
