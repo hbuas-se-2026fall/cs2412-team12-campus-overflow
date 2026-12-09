@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
 
+import { loginAsNewUser } from './helpers';
+
 /**
  * Lab 6 端到端：回答 → 采纳 → 评论 → 投票 → 标签筛选 → 声誉。
  *
@@ -13,7 +15,8 @@ test('Sprint 3：回答、采纳、评论、投票、标签筛选与声誉', asy
   const answerBody = `这是回答 ${stamp}，稍后会被采纳。`;
   const commentBody = `这是评论 ${stamp}。`;
 
-  // 1) 当前演示账号发问
+  // 1) 注册登录后发问
+  await loginAsNewUser(page, request);
   await page.goto('/questions/new');
   await expect(page.locator('#title')).toBeEnabled({ timeout: 30_000 });
   await page.locator('#title').fill(title);

@@ -1,22 +1,24 @@
 import { expect, test } from '@playwright/test';
 
+import { loginAsNewUser } from './helpers';
+
 /**
  * Lab 5 提交物④：提问 → 列表显示 → 详情查看，端到端跑通。
  *
  * 断言链：
- *   1. 打开 /questions/new，演示账号就绪后表单可用
+ *   1. 注册并登录一个新账号，打开 /questions/new
  *   2. 填写并发布，跳转到 /questions/:id
  *   3. 详情页显示标题与正文
  *   4. 回到 /questions，列表里能看到刚发布的问题
  */
-test('提问 → 详情 → 列表 端到端贯通', async ({ page }) => {
+test('提问 → 详情 → 列表 端到端贯通', async ({ page, request }) => {
   const stamp = Date.now();
   const title = `E2E 自动化问题 ${stamp}`;
   const body = `这是 Playwright 在 ${new Date(stamp).toISOString()} 发布的问题，用于验证前后端链路。`;
 
+  await loginAsNewUser(page, request);
   await page.goto('/questions/new');
 
-  // 演示账号是异步注册的：表单可用 = 会话已就绪
   const titleInput = page.locator('#title');
   await expect(titleInput).toBeEnabled({ timeout: 30_000 });
 

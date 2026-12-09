@@ -16,7 +16,6 @@ export function NewQuestionPage() {
   const navigate = useNavigate();
   const [form] = Form.useForm<QuestionFormValues>();
   const user = useSessionStore((state) => state.user);
-  const ensuring = useSessionStore((state) => state.ensuring);
   const createQuestion = useCreateQuestion();
   // 标签从后端词表拉取（US-10）；拉取失败时退回内置常量，保证离线也能演示
   const { data: apiTags = [] } = useTags();
@@ -25,11 +24,11 @@ export function NewQuestionPage() {
     label: value,
   }));
 
-  const canSubmit = Boolean(user) && !ensuring;
+  const canSubmit = Boolean(user);
 
   const handleFinish = (values: QuestionFormValues): void => {
     if (!user) {
-      void message.warning('演示账号还没准备好，请稍候再试');
+      void message.warning('请先登录再提问');
       return;
     }
     createQuestion.mutate(

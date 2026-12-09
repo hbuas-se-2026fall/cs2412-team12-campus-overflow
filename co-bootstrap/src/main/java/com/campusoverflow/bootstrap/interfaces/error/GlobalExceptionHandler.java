@@ -1,6 +1,9 @@
 package com.campusoverflow.bootstrap.interfaces.error;
 
+import com.campusoverflow.identity.application.exception.AccountNotActiveException;
 import com.campusoverflow.identity.application.exception.DuplicateEmailException;
+import com.campusoverflow.identity.application.exception.InvalidCredentialsException;
+import com.campusoverflow.identity.application.exception.UnauthorizedException;
 import com.campusoverflow.shared.domain.DomainException;
 import com.campusoverflow.shared.domain.EntityNotFoundException;
 import com.campusoverflow.shared.domain.InvariantViolationException;
@@ -50,6 +53,30 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleNotFound(EntityNotFoundException ex, HttpServletRequest request) {
         log.warn("entity not found: path={}, message={}", request.getRequestURI(), ex.getMessage());
         return build(HttpStatus.NOT_FOUND, ex.code(), ex.getMessage(), request, List.of());
+    }
+
+    /** 登录失败（邮箱不存在或密码错误）：401，且不区分具体原因，避免账号枚举。 */
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCredentials(InvalidCredentialsException ex,
+                                                                  HttpServletRequest request) {
+        log.warn("login failed: path={}, message={}", request.getRequestURI(), ex.getMessage());
+        return build(HttpStatus.UNAUTHORIZED, ex.code(), ex.getMessage(), request, List.of());
+    }
+
+    /** 令牌缺失/过期/签名不合法 → 401。 */
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<ErrorResponse> handleUnauthorized(UnauthorizedException ex,
+                                                            HttpServletRequest request) {
+        log.warn("unauthorized: path={}, message={}", request.getRequestURI(), ex.getMessage());
+        return build(HttpStatus.UNAUTHORIZED, ex.code(), ex.getMessage(), request, List.of());
+    }
+
+    /** 邮箱未验证或账号被禁用 → 403。 */
+    @ExceptionHandler(AccountNotActiveException.class)
+    public ResponseEntity<ErrorResponse> handleAccountNotActive(AccountNotActiveException ex,
+                                                               HttpServletRequest request) {
+        log.warn("account not active: path={}, message={}", request.getRequestURI(), ex.getMessage());
+        return build(HttpStatus.FORBIDDEN, ex.code(), ex.getMessage(), request, List.of());
     }
 
     /** 其余领域异常：业务上无法处理的请求 → 422。 */
