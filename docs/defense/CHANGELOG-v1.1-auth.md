@@ -32,3 +32,17 @@ mvn verify   → BUILD SUCCESS（Checkstyle 0、覆盖率门禁通过）
 pnpm e2e     → 2 passed
 CI（main）   → backend / frontend / images / deploy 全绿（run 48277112213）
 ```
+
+## 补丁：票数下限 0（INV-V-05）
+
+答辩排练时发现：票数从 0 被踩一次会显示 −1。修复内容：
+
+- 新增不变式 `INV-V-05`：展示票数 = `max(0, 赞成 − 反对)`；
+- 投票/改票/撤票后不再对投影做加减，而是按 `vote` 表**重算**，避免"夹紧到 0 后再撤销导致漂移"；
+- `Question` / `Answer` 增加 `recountVoteCount`，`applyVoteProjection` 同样夹到 0；
+- `VoteRepository.scoreOf` + `SpringDataVoteRepository` 计数；
+- 迁移 `V3__clamp_vote_count.sql` 把历史负值夹到 0；
+- 测试：单测新增 `downvoteAtZeroKeepsNonNegative`，改票用例期望改为 0，`Sprint3ApiIntegrationTest` 断言同步。
+
+实测：0 → 踩 → 仍为 0；0 → 赞 → 1；撤票 → 0。
+
