@@ -1,6 +1,5 @@
-import { useEffect } from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
-import { Alert, Button, Layout, Menu, Space, Spin, Tag, Typography } from 'antd';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Button, Layout, Menu, Space, Spin, Tag, Typography } from 'antd';
 
 import { useSessionStore } from '@/shared/store/sessionStore';
 import { useUiStore } from '@/shared/store/uiStore';
@@ -9,27 +8,23 @@ import { ReputationBadge } from '@/features/questions/components/ReputationBadge
 const { Header, Sider, Content } = Layout;
 
 /**
- * 应用外壳（Lab 5 Step 4）：Header + Sidebar + Outlet。
+ * 应用外壳：Header + Sidebar + Outlet。
  *
- * <p>负责两件"全局"的事：</p>
- * <ol>
- *   <li>首次进入时准备演示账号（Sprint 2 还没有登录故事）；</li>
- *   <li>展示全局 Loading（请求计数 &gt; 0 时出现）。</li>
- * </ol>
+ * <p>全局只负责两件事：展示当前登录用户与全局 Loading；未登录由路由守卫拦到 /login。</p>
  */
 export function AppShell() {
   const location = useLocation();
+  const navigate = useNavigate();
   const user = useSessionStore((state) => state.user);
-  const ensuring = useSessionStore((state) => state.ensuring);
-  const sessionError = useSessionStore((state) => state.error);
-  const ensureSession = useSessionStore((state) => state.ensureSession);
+  const logout = useSessionStore((state) => state.logout);
   const pendingRequests = useUiStore((state) => state.pendingRequests);
 
-  useEffect(() => {
-    void ensureSession();
-  }, [ensureSession]);
-
   const selectedKey = location.pathname === '/questions/new' ? '/questions/new' : '/questions';
+
+  const handleLogout = (): void => {
+    logout();
+    navigate('/login', { replace: true });
+  };
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -56,9 +51,10 @@ export function AppShell() {
             <>
               <Typography.Text type="secondary">当前用户：{user.nickname}</Typography.Text>
               <ReputationBadge userId={user.id} />
+              <Button size="small" onClick={handleLogout}>
+                退出登录
+              </Button>
             </>
-          ) : ensuring ? (
-            <Typography.Text type="secondary">正在准备演示账号…</Typography.Text>
           ) : null}
           <Link to="/questions/new">
             <Button type="primary">我要提问</Button>
@@ -80,15 +76,6 @@ export function AppShell() {
         </Sider>
 
         <Content style={{ padding: 24 }}>
-          {sessionError ? (
-            <Alert
-              type="warning"
-              showIcon
-              style={{ marginBottom: 16 }}
-              message="演示账号准备失败"
-              description={sessionError}
-            />
-          ) : null}
           <Outlet />
         </Content>
       </Layout>
