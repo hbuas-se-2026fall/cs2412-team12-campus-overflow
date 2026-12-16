@@ -5,7 +5,7 @@
 | 编号 | ADR-002 |
 | 状态 | 已接受（Accepted） |
 | 日期 | 第 7 周 · Sprint 2（Lab 4） |
-| 决策人 | 第 12 组全员：倪昊宇（PO）、陈玉豪（SM）、刘铭洋（SM）、陶浩峰（Dev）、程靖轩（Dev） |
+| 决策人 | 第 10 组全员：倪昊宇（PO）、陈玉豪（SM）、刘铭洋（SM）、陶浩峰（Dev）、程靖轩（Dev） |
 | 相关文档 | [Lab 3 聚合清单](../ddd/aggregates.md)、[统一语言术语表](../ddd/ubiquitous-language.md)、`docs/adr/ADR-001`（待补） |
 | 影响范围 | 整个后端仓库的目录结构、模块依赖、持久化映射、数据库迁移归属 |
 
