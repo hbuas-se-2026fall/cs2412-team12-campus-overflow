@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/hbuas-se-2026fall/cs2412-team12-campus-overflow/actions/workflows/ci.yml/badge.svg)](https://github.com/hbuas-se-2026fall/cs2412-team12-campus-overflow/actions/workflows/ci.yml)
 
-> 《软件工程》课程项目 · 第 12 组 · Sprint 2–4
+> 《软件工程》课程项目 · 第 10 组 · Sprint 2–4
 >
 > **后端**：按 DDD 限界上下文物理分包的 Spring Boot 多模块工程（8 个 Maven 模块，domain / application / infrastructure / interfaces 四层），
 > `POST /api/v1/questions` 打通 Controller → ApplicationService → Repository → MySQL。

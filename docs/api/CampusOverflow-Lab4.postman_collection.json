@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "7b1f3c2e-6a4d-4c8e-9f10-2b3c4d5e6f70",
     "name": "CampusOverflow Lab4 · 后端端到端",
-    "description": "第 12 组 · Lab 4 提交物 ④。\n\n使用顺序：\n1. 先跑「01 身份」把 userId 写进集合变量；\n2. 再跑「02 问答」，`POST /api/v1/questions` 会把 questionId 写进变量，后面的详情请求依赖它；\n3.「03 异常分支」验证统一错误格式与不变式错误码。\n\n前置条件：应用已启动（默认 http://localhost:8080），数据库 campus_overflow 已由 Flyway 初始化。\n标签必须来自共享词表 SK-01（见 application.yml 的 campus-overflow.tags.vocabulary）。",
+    "description": "第 10 组 · Lab 4 提交物 ④。\n\n使用顺序：\n1. 先跑「01 身份」把 userId 写进集合变量；\n2. 再跑「02 问答」，`POST /api/v1/questions` 会把 questionId 写进变量，后面的详情请求依赖它；\n3.「03 异常分支」验证统一错误格式与不变式错误码。\n\n前置条件：应用已启动（默认 http://localhost:8080），数据库 campus_overflow 已由 Flyway 初始化。\n标签必须来自共享词表 SK-01（见 application.yml 的 campus-overflow.tags.vocabulary）。",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

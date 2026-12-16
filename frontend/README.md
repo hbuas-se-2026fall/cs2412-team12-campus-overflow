@@ -1,6 +1,6 @@
 # CampusOverflow 前端（Lab 5）
 
-> 《软件工程》课程项目 · 第 12 组 · Sprint 2 · 第 9 周
+> 《软件工程》课程项目 · 第 10 组 · Sprint 2 · 第 9 周
 >
 > **React 18 + TypeScript 5 + Vite 6** 的校园问答前端，已与 Lab 4 的 Spring Boot 后端端到端贯通：
 > 提问 → 列表显示 → 详情查看。

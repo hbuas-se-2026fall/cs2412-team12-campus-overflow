@@ -1,7 +1,7 @@
 # 聚合识别清单 v1.0 · CampusOverflow
 
 > **Lab 3 交付物 ③**｜事件风暴第三阶段（Software Design）产出
-> 团队：第 12 组（倪昊宇 / 陶浩峰 / 陈玉豪 / 程靖轩 / 刘铭洋）｜第 5 周 · Sprint 1
+> 团队：第 10 组（倪昊宇 / 陶浩峰 / 陈玉豪 / 程靖轩 / 刘铭洋）｜第 5 周 · Sprint 1
 > 配套图件：[`event-storming-board.png`](event-storming-board.png)（全景板）、[`context-map.png`](context-map.png)（上下文映射）、[`ubiquitous-language.md`](ubiquitous-language.md)（术语表）
 
 ## 0. 识别的判据（先说清楚"为什么是这几个"）

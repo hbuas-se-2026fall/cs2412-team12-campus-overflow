@@ -5,7 +5,7 @@
 | 编号 | ADR-003 |
 | 状态 | 已接受（Accepted） |
 | 日期 | 第 11 周 · Sprint 3（Lab 6） |
-| 决策人 | 第 12 组全员：倪昊宇（PO）、陈玉豪（SM）、刘铭洋（SM）、陶浩峰（Dev）、程靖轩（Dev） |
+| 决策人 | 第 10 组全员：倪昊宇（PO）、陈玉豪（SM）、刘铭洋（SM）、陶浩峰（Dev）、程靖轩（Dev） |
 | 相关文档 | [ADR-002](ADR-002-package-structure.md)、[Lab 3 聚合清单](../../docs/ddd/aggregates.md)、[Sprint 3 回顾](../retro/sprint-3.md) |
 
 ---
